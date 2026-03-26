@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validation assistant — Sénéquier-Larère</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p50:#faf5ff;--p100:#f3e8ff;--p200:#e9d5ff;--p300:#d8b4fe;
+  --p400:#c084fc;--p500:#a855f7;--p600:#9333ea;--p700:#7803FF;--p800:#6b21a8;
+  --s50:#f8fafc;--s100:#f1f5f9;--s200:#e2e8f0;--s300:#cbd5e1;
+  --s400:#94a3b8;--s500:#64748b;--s600:#475569;--s700:#334155;--s800:#1e293b;--s900:#0f172a;
+  --g50:#f0fdf4;--g100:#dcfce7;--g200:#bbf7d0;--g600:#16a34a;--g700:#15803d;
+  --r50:#fef2f2;--r100:#fee2e2;--r200:#fecaca;--r600:#dc2626;
+  --b50:#eff6ff;--b200:#bfdbfe;--b600:#2563eb;
+  --gf:#1447E6;--gv:#93C5FD;--gt:#00B9DB;
+  --rad:.5rem;--rad-lg:.75rem;--rad-xl:1rem;
+  --err:#dc2626;--err-bg:#fef2f2;--err-border:#fecaca;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  background:var(--s100);color:var(--s900);
+  font-size:14px;line-height:1.6;
+  padding:2.5rem 1rem 4rem;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-thumb{background:var(--p400);border-radius:99px;}
+.wrap{max-width:680px;margin:0 auto;}
+
+/* ── HEADER — Bleu nuit doux, pas noir ── */
+.hd{border-radius:var(--rad-xl) var(--rad-xl) 0 0;overflow:hidden;box-shadow:0 20px 60px rgba(15,23,42,.14);}
+.hd-bar{height:3px;background:linear-gradient(90deg,var(--gf),var(--gv),var(--gt));}
+.hd-body{
+  /* Bleu nuit doux - beaucoup plus clair que slate-900 */
+  background:linear-gradient(135deg, #1a2d5a 0%, #23205a 40%, #1a2d5a 100%);
+  padding:1.75rem 2rem 1.5rem;
+  position:relative;overflow:hidden;
+}
+/* Glow violet doux en haut à droite */
+.hd-body::before{
+  content:'';position:absolute;top:-100px;right:-80px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(120,3,255,.18) 0%,transparent 65%);
+  pointer-events:none;
+}
+/* Glow bleu en bas à gauche */
+.hd-body::after{
+  content:'';position:absolute;bottom:-80px;left:-60px;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(20,71,230,.12) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hd-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;position:relative;z-index:1;}
+.hd-logo{display:flex;align-items:center;gap:10px;}
+.hd-logo img{height:30px;width:auto;display:block;mix-blend-mode:screen;opacity:.92;}
+.hd-logo-name{display:none;}
+.hd-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(120,3,255,.2);border:1px solid rgba(120,3,255,.38);
+  color:var(--p300);font-size:11px;font-weight:600;
+  padding:4px 11px;border-radius:99px;
+}
+.hd-dot{width:6px;height:6px;border-radius:50%;background:var(--p400);animation:hdp 2s ease-in-out infinite;}
+@keyframes hdp{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.75);}}
+.hd-title{font-size:22px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:5px;letter-spacing:-.02em;position:relative;z-index:1;}
+.hd-title span{background:linear-gradient(90deg,var(--gv),var(--gt));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hd-recipient{font-size:14px;color:rgba(255,255,255,.65);font-weight:400;margin-bottom:3px;position:relative;z-index:1;}
+.hd-sub{font-size:12px;color:rgba(255,255,255,.4);position:relative;z-index:1;}
+.hd-prog{margin-top:1.25rem;display:flex;align-items:center;gap:10px;position:relative;z-index:1;}
+.hd-prog-wrap{flex:1;height:4px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;}
+.hd-prog-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gf),var(--gt));width:0%;transition:width .4s cubic-bezier(.16,1,.3,1);}
+.hd-prog-lbl{font-size:12px;font-weight:600;color:rgba(255,255,255,.45);min-width:30px;text-align:right;}
+
+/* ── BODY ── */
+.bd{background:#fff;padding:2rem;border-radius:0 0 var(--rad-xl) var(--rad-xl);border:1px solid var(--s200);border-top:none;box-shadow:0 20px 60px rgba(15,23,42,.05);}
+.intro{font-size:13.5px;color:var(--s500);line-height:1.75;margin-bottom:2rem;padding:1rem 1.25rem;background:var(--s50);border-radius:var(--rad-lg);border:1px solid var(--s200);}
+.intro strong{color:var(--s700);font-weight:600;}
+
+/* ── SECTION LABEL ── */
+.sec-lbl{font-size:10px;font-weight:700;color:var(--s400);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.875rem;display:flex;align-items:center;gap:8px;}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--s200);}
+
+/* ── DIVIDER ── */
+.divl{height:1px;background:var(--s100);margin:2rem 0;}
+
+/* ── ERROR BANNER ── */
+.err-banner{
+  display:none;align-items:flex-start;gap:12px;
+  background:var(--err-bg);border:1.5px solid var(--err-border);
+  border-radius:var(--rad-lg);padding:14px 16px;
+  margin-bottom:1rem;
+  animation:shake .4s cubic-bezier(.36,.07,.19,.97);
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-6px);}
+  40%{transform:translateX(6px);}
+  60%{transform:translateX(-4px);}
+  80%{transform:translateX(4px);}
+}
+.err-icon{
+  width:24px;height:24px;border-radius:50%;background:var(--err);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:#fff;font-weight:700;flex-shrink:0;margin-top:1px;
+}
+.err-title{font-size:13.5px;font-weight:700;color:var(--err);margin-bottom:2px;}
+.err-sub{font-size:12px;color:#b91c1c;}
+
+/* ── VALIDATION CARD ── */
+.vc{border:1px solid var(--s200);border-radius:var(--rad-lg);margin-bottom:8px;overflow:hidden;transition:border-color .2s,box-shadow .2s;}
+.vc:hover{box-shadow:0 2px 12px rgba(15,23,42,.06);}
+.vc.ok{border-color:var(--g200);box-shadow:0 0 0 3px rgba(22,163,74,.06);}
+.vc.ko{border-color:var(--r200);box-shadow:0 0 0 3px rgba(220,38,38,.06);}
+/* Missing = not yet validated - pulsing red outline */
+.vc.missing{
+  border-color:var(--err) !important;
+  box-shadow:0 0 0 3px rgba(220,38,38,.12) !important;
+  animation:pulse-err 1.5s ease-in-out 2;
+}
+@keyframes pulse-err{
+  0%,100%{box-shadow:0 0 0 3px rgba(220,38,38,.12);}
+  50%{box-shadow:0 0 0 6px rgba(220,38,38,.22);}
+}
+.vc-head{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--s50);border-bottom:1px solid var(--s100);}
+.vc.ok .vc-head{background:var(--g50);border-bottom-color:var(--g100);}
+.vc.ko .vc-head{background:var(--r50);border-bottom-color:var(--r100);}
+.vc.missing .vc-head{background:#fff5f5;border-bottom-color:#fecaca;}
+.vc-num{width:26px;height:26px;border-radius:50%;background:var(--s200);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--s500);flex-shrink:0;margin-top:1px;transition:all .25s cubic-bezier(.16,1,.3,1);}
+.vc.ok .vc-num{background:var(--g600);color:#fff;transform:scale(1.05);}
+.vc.ko .vc-num{background:var(--r600);color:#fff;transform:scale(1.05);}
+.vc.missing .vc-num{background:var(--err);color:#fff;}
+.vc-info{flex:1;min-width:0;}
+.vc-title{font-size:14px;font-weight:600;color:var(--s800);margin-bottom:2px;}
+.vc.ok .vc-title{color:var(--g700);}
+.vc.ko .vc-title{color:var(--r600);}
+.vc.missing .vc-title{color:var(--err);}
+.vc-desc{font-size:12px;color:var(--s400);}
+.vc.ok .vc-desc{color:#16a34a88;}
+.vc.ko .vc-desc{color:#dc262688;}
+.vc-btns{display:flex;gap:6px;flex-shrink:0;}
+.btn-ok{padding:6px 14px;border-radius:var(--rad);font-size:12px;font-weight:600;border:1.5px solid var(--g600);background:transparent;color:var(--g600);cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .15s;}
+.btn-ok:hover{background:var(--g50);}
+.btn-ok.on{background:var(--g600);color:#fff;}
+.btn-ko{padding:6px 14px;border-radius:var(--rad);font-size:12px;font-weight:600;border:1.5px solid var(--s300);background:transparent;color:var(--s400);cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .15s;}
+.btn-ko:hover{border-color:var(--r600);color:var(--r600);}
+.btn-ko.on{border-color:var(--r600);background:var(--r600);color:#fff;}
+.vc-body{padding:16px;}
+
+/* ── COMMENT ── */
+.cmt-lbl{font-size:11.5px;font-weight:600;color:var(--s500);margin-bottom:7px;display:flex;align-items:center;gap:6px;}
+.cmt-lbl::before{content:'';width:3px;height:12px;border-radius:99px;background:var(--r600);}
+textarea{width:100%;border:1px solid var(--s200);border-radius:var(--rad);padding:10px 12px;font-size:13px;color:var(--s800);background:var(--s50);font-family:inherit;resize:vertical;min-height:72px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s;line-height:1.6;}
+textarea:focus{border-color:var(--p500);background:#fff;box-shadow:0 0 0 3px rgba(120,3,255,.08);}
+textarea::placeholder{color:var(--s300);}
+
+/* ── QUOTE ── */
+.quote{background:var(--s50);border-left:3px solid var(--p700);border-radius:0 var(--rad) var(--rad) 0;padding:12px 16px;font-size:13px;font-style:italic;color:var(--s700);line-height:1.7;margin-bottom:14px;}
+
+/* ── FLOWCHART ── */
+.flow-wrap{background:var(--s50);border-radius:var(--rad-lg);border:1px solid var(--s200);padding:1.25rem 1rem;overflow-x:auto;}
+.flow-wrap svg{display:block;margin:0 auto;}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{font-size:10px;font-weight:700;color:var(--s400);text-align:left;padding:8px 12px;border-bottom:1px solid var(--s200);background:var(--s50);text-transform:uppercase;letter-spacing:.06em;}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--s100);color:var(--s700);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--s50);}
+.tel{font-family:'SF Mono','Fira Code',monospace;font-size:12px;color:var(--s600);letter-spacing:.02em;}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;}
+.p-immo{background:var(--b50);color:var(--b600);}
+.p-fam{background:var(--g50);color:var(--g700);}
+.p-dir{background:var(--p50);color:var(--p800);}
+.p-std{background:#fffbeb;color:#92400e;}
+.p-cpt{background:var(--s100);color:var(--s600);}
+.dot-sm{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
+
+/* ── BEHAVIOR ── */
+.beh{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.beh-col{border-radius:var(--rad-lg);padding:14px 16px;}
+.beh-yes{background:var(--g50);border:1px solid var(--g200);}
+.beh-no{background:var(--r50);border:1px solid var(--r200);}
+.beh-col-title{font-size:12px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.beh-yes .beh-col-title{color:var(--g700);}
+.beh-no .beh-col-title{color:var(--r600);}
+.beh-item{display:flex;gap:8px;margin-bottom:8px;font-size:12px;line-height:1.55;}
+.beh-yes .beh-item{color:#166534cc;}
+.beh-no .beh-item{color:#dc2626cc;}
+.beh-icon{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;flex-shrink:0;margin-top:1px;}
+.beh-yes .beh-icon{background:var(--g600);color:#fff;}
+.beh-no .beh-icon{background:var(--r600);color:#fff;}
+
+/* ── FORM ITEMS ── */
+.fi{border:1px solid var(--s200);border-radius:var(--rad-lg);margin-bottom:6px;overflow:hidden;transition:border-color .2s,box-shadow .2s;}
+.fi:hover{border-color:var(--s300);}
+.fi.ok{border-color:var(--g200);}
+.fi.ko{border-color:var(--r200);}
+.fi.missing{border-color:var(--err)!important;box-shadow:0 0 0 3px rgba(220,38,38,.1)!important;animation:pulse-err 1.5s ease-in-out 2;}
+.fi-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--s50);flex-wrap:wrap;}
+.fi.ok .fi-row{background:var(--g50);}
+.fi.ko .fi-row{background:var(--r50);}
+.fi-iw{width:32px;height:32px;border-radius:var(--rad);background:var(--b50);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fi.ok .fi-iw{background:var(--g100);}
+.fi.ko .fi-iw{background:var(--r100);}
+.fi-name{font-size:13px;font-weight:600;flex:1;min-width:120px;color:var(--s700);}
+.fi.ok .fi-name{color:var(--g700);}
+.fi.ko .fi-name{color:var(--r600);}
+.fi-link{font-size:11.5px;color:var(--b600);text-decoration:none;border:1px solid var(--b200);border-radius:var(--rad);padding:5px 10px;background:var(--b50);white-space:nowrap;font-weight:500;transition:all .12s;}
+.fi-link:hover{background:var(--b200);}
+.fi-body{padding:12px 14px;border-top:1px solid var(--s100);}
+.fi.ok .fi-body{border-top-color:var(--g100);}
+.fi.ko .fi-body{border-top-color:var(--r100);}
+
+/* ── INFO BOX ── */
+.info-box{background:var(--s50);border-radius:var(--rad-lg);border:1px solid var(--s200);border-left:3px solid var(--p700);padding:14px 16px;font-size:13px;color:var(--s600);line-height:1.7;}
+.info-box p{margin-bottom:10px;}
+.info-box p:last-child{margin-bottom:0;}
+.info-box strong{color:var(--s800);font-weight:600;}
+
+/* ── NOTE ── */
+.note{background:var(--s50);border-radius:var(--rad);border:1px solid var(--s200);padding:10px 13px;font-size:12px;color:var(--s500);line-height:1.6;margin-bottom:12px;}
+.note strong{color:var(--s700);}
+
+/* ── STATUS BAR ── */
+.sbar{
+  background:var(--s800);border-radius:var(--rad-lg);
+  padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.25rem;position:relative;overflow:hidden;
+}
+.sbar::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gf),var(--gv),var(--gt));}
+.sbar-main{font-size:14px;font-weight:700;color:#fff;}
+.sbar-sub{font-size:12px;color:rgba(255,255,255,.35);margin-top:2px;}
+.sbar-counts{display:flex;gap:14px;font-size:13px;font-weight:600;}
+.s-ok{color:#4ade80;}
+.s-ko{color:#f87171;}
+
+/* ── CTA ── */
+.cta-row{display:flex;gap:8px;}
+.cta{flex:1;padding:12px 10px;border-radius:var(--rad-lg);border:1px solid var(--s200);font-size:13px;font-weight:600;cursor:pointer;text-align:center;background:#fff;color:var(--s700);font-family:inherit;transition:all .15s;}
+.cta:hover{background:var(--s50);border-color:var(--s300);}
+.cta:active{transform:scale(.98);}
+.cta.primary{background:var(--p700);color:#fff;border:none;box-shadow:0 2px 8px rgba(120,3,255,.3);}
+.cta.primary:hover{background:var(--p800);box-shadow:0 4px 16px rgba(120,3,255,.4);}
+
+/* ── FOOTER ── */
+.foot{text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--s200);}
+.foot-inner{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;}
+.foot-inner img{height:20px;width:auto;display:block;}
+.foot-name{font-size:13px;font-weight:700;color:var(--s600);}
+.foot-text{font-size:11px;color:var(--s400);}
+
+/* ── TAG ── */
+.tag-info{display:inline-flex;align-items:center;gap:5px;background:var(--p50);border:1px solid var(--p200);color:var(--p700);font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;align-self:center;white-space:nowrap;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--s900);color:#fff;padding:10px 20px;border-radius:var(--rad-lg);font-size:13px;font-weight:500;opacity:0;transition:all .3s cubic-bezier(.16,1,.3,1);pointer-events:none;white-space:nowrap;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:540px){
+  .bd{padding:1.25rem;}
+  .beh{grid-template-columns:1fr;}
+  .cta-row{flex-direction:column;}
+  .vc-btns{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hd">
+  <div class="hd-bar"></div>
+  <div class="hd-body">
+    <div class="hd-top">
+      <div class="hd-logo">
+        <img src="https://noviamind.ai/logo-white.png" alt="NoviaMind"/>
+      </div>
+      <div class="hd-badge"><span class="hd-dot"></span>Validation en attente</div>
+    </div>
+    <div class="hd-title">Valide ton<br><span>assistant virtuel</span></div>
+    <div class="hd-recipient">Bonjour Mathieu &#x1F44B; — Office Notarial Sénéquier-Larère</div>
+    <div class="hd-sub">5 sections à confirmer avant activation</div>
+    <div class="hd-prog">
+      <div class="hd-prog-wrap"><div class="hd-prog-bar" id="prog-bar"></div></div>
+      <div class="hd-prog-lbl" id="prog-lbl">0/11</div>
+    </div>
+  </div>
+</div>
+
+<div class="bd">
+<p class="intro">Pour chaque section, clique sur <strong>Validé ✓</strong> si tout est correct, ou sur <strong>À revoir</strong> pour laisser un commentaire. Une fois terminé, utilise le bouton <strong>Envoyer ma validation</strong> en bas.</p>
+<div class="sec-lbl">Points à valider</div>
+
+<!-- ERROR BANNER -->
+<div class="err-banner" id="err-banner">
+  <div class="err-icon">!</div>
+  <div>
+    <div class="err-title">Sections non traitées</div>
+    <div class="err-sub">Les points en rouge ci-dessous (sections + formulaires) doivent tous être validés ou signalés avant d'envoyer.</div>
+  </div>
+</div>
+
+<!-- 1. MESSAGE D'ACCUEIL -->
+<div class="vc" id="vc1">
+  <div class="vc-head">
+    <div class="vc-num" id="vn1">1</div>
+    <div class="vc-info"><div class="vc-title">Message d'accueil</div><div class="vc-desc">Formulation exacte prononcée à chaque appel entrant</div></div>
+    <div class="vc-btns"><button class="btn-ok" id="ok1" onclick="setOk(1)">Validé ✓</button><button class="btn-ko" id="ko1" onclick="setKo(1)">À revoir</button></div>
+  </div>
+  <div class="vc-body">
+    <div class="quote">« Bonjour, Office Notarial Sénéquier-Larère. Je suis l'assistant virtuel de l'étude. Pour des raisons de qualité, cet appel peut être enregistré. Vous pouvez vous y opposer en me le disant simplement. En quoi puis-je vous aider ? »</div>
+    <div id="kz1" style="display:none"><div class="cmt-lbl">Qu'est-ce qui doit être modifié ?</div><textarea id="c1" placeholder="Ex. : reformuler la phrase sur l'enregistrement…"></textarea></div>
+  </div>
+</div>
+
+<!-- 2. PARCOURS D'APPEL -->
+<div class="vc" id="vc2">
+  <div class="vc-head">
+    <div class="vc-num" id="vn2">2</div>
+    <div class="vc-info"><div class="vc-title">Parcours d'appel</div><div class="vc-desc">Logique de traitement selon le profil de l'appelant</div></div>
+    <div class="vc-btns"><button class="btn-ok" id="ok2" onclick="setOk(2)">Validé ✓</button><button class="btn-ko" id="ko2" onclick="setKo(2)">À revoir</button></div>
+  </div>
+  <div class="vc-body">
+    <div class="flow-wrap">
+      <svg viewBox="0 0 580 680" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;font-family:'Inter',ui-sans-serif,system-ui,sans-serif;">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto">
+      <path d="M0,1 L0,6 L7,3.5 z" fill="#94a3b8"/>
+    </marker>
+    <linearGradient id="gbtn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1447E6"/>
+      <stop offset="1" stop-color="#7803FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ── APPEL ENTRANT ── -->
+  <rect x="190" y="8" width="200" height="34" rx="17" fill="url(#gbtn)"/>
+  <text x="290" y="29" text-anchor="middle" font-size="12.5" font-weight="600" fill="#fff" font-family="Inter,sans-serif">Appel entrant</text>
+  <line x1="290" y1="42" x2="290" y2="60" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ── ACCUEIL ── -->
+  <rect x="200" y="62" width="180" height="30" rx="7" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="290" y="81" text-anchor="middle" font-size="12" fill="#2563eb" font-weight="600" font-family="Inter,sans-serif">Accueil + présentation</text>
+  <line x1="290" y1="92" x2="290" y2="110" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ── QUESTION 1 : dossier en cours ? ── -->
+  <rect x="140" y="112" width="300" height="34" rx="7" fill="#0f172a"/>
+  <text x="290" y="133" text-anchor="middle" font-size="12" font-weight="600" fill="#fff" font-family="Inter,sans-serif">Avez-vous un dossier en cours ?</text>
+
+  <!-- Branche OUI → gauche -->
+  <line x1="140" y1="129" x2="80" y2="129" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="108" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a" font-family="Inter,sans-serif">OUI</text>
+
+  <!-- Branche NON → droite (nouveau client) -->
+  <line x1="440" y1="129" x2="500" y2="129" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="469" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626" font-family="Inter,sans-serif">NON</text>
+
+  <!-- Cas indéfini → bas -->
+  <line x1="290" y1="146" x2="290" y2="370" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+  <text x="298" y="270" font-size="10" fill="#94a3b8" font-family="Inter,sans-serif">Indéfini</text>
+
+  <!-- ══════════════════════════════════════════
+       BRANCHE OUI — colonne gauche
+       Disposition VERTICALE pour éviter tout overlap :
+       Q. principale → bas-gauche → "Connaît ?"
+       OUI (gauche) → "Transfert direct"
+       NON (droite) → "Identifie le thème"
+  ══════════════════════════════════════════ -->
+
+  <!-- Boîte "Connaît le collaborateur ?" -->
+  <rect x="4" y="112" width="76" height="34" rx="7" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="42" y="127" text-anchor="middle" font-size="10" fill="#166534" font-family="Inter,sans-serif">Connaît le</text>
+  <text x="42" y="140" text-anchor="middle" font-size="10" fill="#166534" font-family="Inter,sans-serif">collaborateur ?</text>
+
+  <!-- OUI depuis "Connaît ?" : descend directement vers Transfert direct -->
+  <line x1="26" y1="146" x2="26" y2="168" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- Label OUI bien à gauche de la ligne -->
+  <text x="4" y="162" font-size="10" font-weight="700" fill="#16a34a" font-family="Inter,sans-serif">OUI</text>
+  <!-- Transfert direct -->
+  <rect x="4" y="170" width="82" height="30" rx="6" fill="#16a34a"/>
+  <text x="45" y="189" text-anchor="middle" font-size="11" fill="#fff" font-weight="600" font-family="Inter,sans-serif">Transfert direct</text>
+
+  <!-- NON depuis "Connaît ?" : part vers la droite PUIS descend -->
+  <!-- Ligne horizontale vers la droite, partant du bord DROIT de la boîte "Connaît ?" -->
+  <line x1="80" y1="129" x2="128" y2="129" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <!-- Descente verticale -->
+  <line x1="128" y1="129" x2="128" y2="220" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+  <!-- Label NON : positionné AU-DESSUS de la ligne horizontale, loin de tout autre label -->
+  <text x="116" y="157" text-anchor="start" font-size="10" font-weight="700" fill="#dc2626" font-family="Inter,sans-serif">NON</text>
+  <!-- Boîte "Identifie le thème → responsable" -->
+  <!-- Box A: Identifie le thème -->
+  <rect x="68" y="222" width="120" height="24" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="128" y="238" text-anchor="middle" font-size="10" fill="#475569" font-family="Inter,sans-serif">Identifie le thème</text>
+  <!-- Arrow A→B -->
+  <line x1="128" y1="246" x2="128" y2="260" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- Box B: Responsable thème -->
+  <rect x="68" y="262" width="120" height="24" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="128" y="278" text-anchor="middle" font-size="10" fill="#475569" font-family="Inter,sans-serif">Responsable thème contacté</text>
+
+  <!-- ══════════════════════════════════════════
+       BRANCHE NON — colonne droite (nouveau client)
+  ══════════════════════════════════════════ -->
+  <rect x="502" y="112" width="74" height="34" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="539" y="127" text-anchor="middle" font-size="10" fill="#991b1b" font-family="Inter,sans-serif">Nouveau</text>
+  <text x="539" y="140" text-anchor="middle" font-size="10" fill="#991b1b" font-family="Inter,sans-serif">client</text>
+
+  <line x1="539" y1="146" x2="539" y2="166" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="488" y="168" width="90" height="30" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="533" y="183" text-anchor="middle" font-size="10" fill="#475569" font-family="Inter,sans-serif">Identifie le thème</text>
+  <text x="533" y="196" text-anchor="middle" font-size="9.5" fill="#475569" font-family="Inter,sans-serif">de la demande</text>
+
+  <line x1="533" y1="198" x2="533" y2="218" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="488" y="220" width="90" height="30" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="533" y="235" text-anchor="middle" font-size="10" fill="#475569" font-family="Inter,sans-serif">Collecte prénom,</text>
+  <text x="533" y="248" text-anchor="middle" font-size="9.5" fill="#475569" font-family="Inter,sans-serif">nom, mobile</text>
+
+  <line x1="533" y1="250" x2="533" y2="268" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="480" y="270" width="100" height="34" rx="6" fill="url(#gbtn)"/>
+  <text x="530" y="285" text-anchor="middle" font-size="11" fill="#fff" font-weight="600" font-family="Inter,sans-serif">Envoie SMS</text>
+  <text x="530" y="298" text-anchor="middle" font-size="11" fill="#fff" font-weight="600" font-family="Inter,sans-serif">+ formulaire</text>
+
+  <!-- ══════════════════════════════════════════
+       CAS INDÉFINI → Irène standard
+  ══════════════════════════════════════════ -->
+  <rect x="180" y="372" width="220" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="290" y="391" text-anchor="middle" font-size="11" fill="#475569" font-weight="500" font-family="Inter,sans-serif">Transfert → Irène (standard)</text>
+
+  <!-- ══════════════════════════════════════════
+       CONVERGENCE → clôture appel
+  ══════════════════════════════════════════ -->
+  <!-- Depuis Transfert direct -->
+  <line x1="45" y1="200" x2="45" y2="450" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="45" y1="450" x2="208" y2="450" stroke="#94a3b8" stroke-width="1" marker-end="url(#arr)"/>
+  <!-- Depuis Identifie → responsable -->
+  <line x1="128" y1="286" x2="128" y2="450" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="128" y1="450" x2="208" y2="450" stroke="#94a3b8" stroke-width="1"/>
+  <!-- Depuis Irène standard -->
+  <line x1="290" y1="402" x2="290" y2="450" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+  <!-- Depuis Envoie SMS -->
+  <line x1="530" y1="304" x2="530" y2="450" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="530" y1="450" x2="372" y2="450" stroke="#94a3b8" stroke-width="1" marker-end="url(#arr)"/>
+
+  <!-- Clôture appel -->
+  <rect x="180" y="437" width="220" height="34" rx="7" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="290" y="452" text-anchor="middle" font-size="11" fill="#2563eb" font-weight="600" font-family="Inter,sans-serif">« Puis-je vous aider</text>
+  <text x="290" y="465" text-anchor="middle" font-size="11" fill="#2563eb" font-weight="600" font-family="Inter,sans-serif">pour autre chose ? »</text>
+  <line x1="290" y1="471" x2="290" y2="490" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="215" y="492" width="150" height="30" rx="15" fill="#475569"/>
+  <text x="290" y="511" text-anchor="middle" font-size="12" font-weight="600" fill="#fff" font-family="Inter,sans-serif">Fin de l'appel</text>
+
+  <!-- ══════════════════════════════════════════
+       LÉGENDE
+  ══════════════════════════════════════════ -->
+  <rect x="4" y="536" width="572" height="136" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="18" y="554" font-size="9" font-weight="700" fill="#94a3b8" letter-spacing="0.08em" font-family="Inter,sans-serif">LÉGENDE</text>
+
+  <!-- Ligne 1 -->
+  <rect x="18" y="562" width="10" height="10" rx="2" fill="#0f172a"/>
+  <text x="34" y="572" font-size="10" fill="#64748b" font-family="Inter,sans-serif">Décision clé</text>
+  <rect x="120" y="562" width="10" height="10" rx="2" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="136" y="572" font-size="10" fill="#64748b" font-family="Inter,sans-serif">Client existant (branche OUI)</text>
+  <rect x="320" y="562" width="10" height="10" rx="2" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+  <text x="336" y="572" font-size="10" fill="#64748b" font-family="Inter,sans-serif">Nouveau client (branche NON)</text>
+
+  <!-- Ligne 2 -->
+  <rect x="18" y="582" width="10" height="10" rx="2" fill="#16a34a"/>
+  <text x="34" y="592" font-size="10" fill="#64748b" font-family="Inter,sans-serif">Transfert direct (collaborateur connu)</text>
+  <rect x="320" y="582" width="10" height="10" rx="2" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="336" y="592" font-size="10" fill="#64748b" font-family="Inter,sans-serif">Secours / cas indéfini → Irène</text>
+
+  <!-- Ligne 3 -->
+  <line x1="18" y1="610" x2="36" y2="610" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="42" y="615" font-size="10" fill="#64748b" font-family="Inter,sans-serif">Collaborateur inconnu → identifie le thème → responsable thème</text>
+  <!-- Ligne 4 -->
+  <line x1="18" y1="630" x2="36" y2="630" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <text x="42" y="635" font-size="10" fill="#94a3b8" font-family="Inter,sans-serif">Flux indéfini / redirection automatique</text>
+  <text x="42" y="648" font-size="10" fill="#64748b" font-family="Inter,sans-serif">(si personne ne répond → Irène au standard)</text>
+</svg>
+    </div>
+    <div id="kz2" style="display:none;margin-top:12px"><div class="cmt-lbl">Qu'est-ce qui doit être modifié ?</div><textarea id="c2" placeholder="Ex. : ajouter une étape, modifier l'ordre des questions…"></textarea></div>
+  </div>
+</div>
+
+<!-- 3. REDIRECTIONS -->
+<div class="vc" id="vc3">
+  <div class="vc-head">
+    <div class="vc-num" id="vn3">3</div>
+    <div class="vc-info"><div class="vc-title">Redirections par thème</div><div class="vc-desc">Qui reçoit l'appel selon le sujet détecté</div></div>
+    <div class="vc-btns"><button class="btn-ok" id="ok3" onclick="setOk(3)">Validé ✓</button><button class="btn-ko" id="ko3" onclick="setKo(3)">À revoir</button></div>
+  </div>
+  <div class="vc-body">
+    <table class="tbl" style="margin-bottom:10px">
+      <thead><tr><th>Thème détecté</th><th>Responsable</th><th>Numéro direct</th></tr></thead>
+      <tbody>
+        <tr><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dot-sm" style="background:#2563eb"></span>Vente immobilière</span></td><td>Mathieu Larère</td><td class="tel">04 49 24 22 32</td></tr>
+        <tr><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dot-sm" style="background:#2563eb"></span>Achat immobilier</span></td><td>Mathieu Larère</td><td class="tel">04 49 24 22 32</td></tr>
+        <tr><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dot-sm" style="background:#16a34a"></span>Donation</span></td><td>Marie Liesse</td><td class="tel">04 49 24 22 34</td></tr>
+        <tr><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dot-sm" style="background:#16a34a"></span>Succession</span></td><td>Marie Liesse</td><td class="tel">04 49 24 22 34</td></tr>
+        <tr><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dot-sm" style="background:#16a34a"></span>PACS / Mariage</span></td><td>Marie Liesse</td><td class="tel">04 49 24 22 34</td></tr>
+        <tr><td><span style="display:inline-flex;align-items:center;gap:7px"><span class="dot-sm" style="background:#94a3b8"></span>Autre / Secours</span></td><td>Irène Marchisio (standard)</td><td class="tel">04 28 70 17 21</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:var(--s400)">⚠️ Si le collaborateur ne répond pas, l'appel bascule automatiquement vers Irène au standard.</p>
+    <div id="kz3" style="display:none;margin-top:12px"><div class="cmt-lbl">Qu'est-ce qui doit être modifié ?</div><textarea id="c3" placeholder="Ex. : corriger un numéro, modifier la répartition des thèmes…"></textarea></div>
+  </div>
+</div>
+
+<!-- 4. ANNUAIRE -->
+<div class="vc" id="vc4">
+  <div class="vc-head">
+    <div class="vc-num" id="vn4">4</div>
+    <div class="vc-info"><div class="vc-title">Annuaire complet des collaborateurs</div><div class="vc-desc">Si un client demande une personne par son nom, l'appel est transféré directement</div></div>
+    <div class="vc-btns"><button class="btn-ok" id="ok4" onclick="setOk(4)">Validé ✓</button><button class="btn-ko" id="ko4" onclick="setKo(4)">À revoir</button></div>
+  </div>
+  <div class="vc-body">
+    <table class="tbl">
+      <thead><tr><th>Collaborateur</th><th>Fonction</th><th>Pôle</th><th>Poste</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Irène Marchisio</strong></td><td style="font-size:12px;color:var(--s500)">Standard</td><td><span class="pill p-std">Standard</span></td><td class="tel">04 28 70 17 21</td></tr>
+        <tr><td><strong>Mathieu Larère</strong></td><td style="font-size:12px;color:var(--s500)">Notaire associé</td><td><span class="pill p-immo">Immo</span></td><td class="tel">04 49 24 22 32</td></tr>
+        <tr><td><strong>Chloé Sénéquier</strong></td><td style="font-size:12px;color:var(--s500)">Notaire associée</td><td><span class="pill p-dir">Direction</span></td><td class="tel">04 49 24 22 30</td></tr>
+        <tr><td><strong>Marie Liesse</strong></td><td style="font-size:12px;color:var(--s500)">Notaire salariée</td><td><span class="pill p-fam">Famille</span></td><td class="tel">04 49 24 22 34</td></tr>
+        <tr><td><strong>Emmanuelle Barni</strong></td><td style="font-size:12px;color:var(--s500)">Notaire salariée</td><td><span class="pill p-immo">Immo</span></td><td class="tel">04 49 24 22 31</td></tr>
+        <tr><td><strong>Marjorie Bussadori</strong></td><td style="font-size:12px;color:var(--s500)">Notaire salariée</td><td><span class="pill p-immo">Immo</span></td><td class="tel">04 49 24 22 33</td></tr>
+        <tr><td><strong>Émilie Jolain Roque</strong></td><td style="font-size:12px;color:var(--s500)">Collaboratrice</td><td><span class="pill p-fam">Famille</span></td><td class="tel">04 49 24 22 37</td></tr>
+        <tr><td><strong>Méryl Kopff</strong></td><td style="font-size:12px;color:var(--s500)">Collaboratrice (Mathieu)</td><td><span class="pill p-immo">Immo</span></td><td class="tel">04 49 24 22 35</td></tr>
+        <tr><td><strong>Nicolas Picque</strong></td><td style="font-size:12px;color:var(--s500)">Collaborateur (Chloé)</td><td><span class="pill p-immo">Immo</span></td><td class="tel">04 49 24 22 36</td></tr>
+        <tr><td><strong>Carine Provenchère</strong></td><td style="font-size:12px;color:var(--s500)">Collaboratrice (Emm./Marj.)</td><td><span class="pill p-immo">Immo</span></td><td class="tel">04 49 24 22 39</td></tr>
+        <tr><td><strong>Magali Marsollier</strong></td><td style="font-size:12px;color:var(--s500)">Comptable</td><td><span class="pill p-cpt">Compta</span></td><td class="tel">04 49 24 22 29</td></tr>
+      </tbody>
+    </table>
+    <div id="kz4" style="display:none;margin-top:12px"><div class="cmt-lbl">Qu'est-ce qui doit être modifié ?</div><textarea id="c4" placeholder="Ex. : numéro à corriger, collaborateur à ajouter ou retirer…"></textarea></div>
+  </div>
+</div>
+
+<!-- 5. FORMULAIRES -->
+<div class="vc" id="vc5">
+  <div class="vc-head">
+    <div class="vc-num" id="vn5">5</div>
+    <div class="vc-info"><div class="vc-title">Formulaires en ligne</div><div class="vc-desc">Envoyés par SMS aux nouveaux clients — valide chaque formulaire individuellement</div></div>
+  </div>
+  <div class="vc-body">
+    <div class="note">Clique sur <strong>Ouvrir ↗</strong> pour consulter chaque formulaire. Vérifie : la liste des pièces est-elle complète ? Les instructions sont-elles claires pour tes clients ?</div>
+    <div class="fi" id="fi0"><div class="fi-row"><div class="fi-iw"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1.5" y="1" width="12" height="13" rx="2" stroke="#2563eb" stroke-width="1.3"/><path d="M4.5 5h6M4.5 7.5h6M4.5 10h4" stroke="#2563eb" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="fi-name">Vente immobilière</div><a class="fi-link" href="https://noviamind.ai/fr/senequier-larere/vente" target="_blank">Ouvrir ↗</a><button class="btn-ok" style="font-size:11px;padding:5px 10px" id="fok0" onclick="setFOk(0)">Validé ✓</button><button class="btn-ko" style="font-size:11px;padding:5px 10px" id="fko0" onclick="setFKo(0)">À revoir</button></div><div class="fi-body" id="fb0" style="display:none"><div class="cmt-lbl">Commentaire</div><textarea id="fc0" placeholder="Ex. : il manque le justificatif de domicile…"></textarea></div></div>
+    <div class="fi" id="fi1"><div class="fi-row"><div class="fi-iw"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1.5" y="1" width="12" height="13" rx="2" stroke="#2563eb" stroke-width="1.3"/><path d="M4.5 5h6M4.5 7.5h6M4.5 10h4" stroke="#2563eb" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="fi-name">Achat immobilier</div><a class="fi-link" href="https://noviamind.ai/fr/senequier-larere/achat" target="_blank">Ouvrir ↗</a><button class="btn-ok" style="font-size:11px;padding:5px 10px" id="fok1" onclick="setFOk(1)">Validé ✓</button><button class="btn-ko" style="font-size:11px;padding:5px 10px" id="fko1" onclick="setFKo(1)">À revoir</button></div><div class="fi-body" id="fb1" style="display:none"><div class="cmt-lbl">Commentaire</div><textarea id="fc1" placeholder="Ex. : ajouter une question sur le financement…"></textarea></div></div>
+    <div class="fi" id="fi2"><div class="fi-row"><div class="fi-iw"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1.5" y="1" width="12" height="13" rx="2" stroke="#2563eb" stroke-width="1.3"/><path d="M4.5 5h6M4.5 7.5h6M4.5 10h4" stroke="#2563eb" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="fi-name">Donation</div><a class="fi-link" href="https://noviamind.ai/fr/senequier-larere/donation" target="_blank">Ouvrir ↗</a><button class="btn-ok" style="font-size:11px;padding:5px 10px" id="fok2" onclick="setFOk(2)">Validé ✓</button><button class="btn-ko" style="font-size:11px;padding:5px 10px" id="fko2" onclick="setFKo(2)">À revoir</button></div><div class="fi-body" id="fb2" style="display:none"><div class="cmt-lbl">Commentaire</div><textarea id="fc2" placeholder="Ex. : il manque la pièce X…"></textarea></div></div>
+    <div class="fi" id="fi3"><div class="fi-row"><div class="fi-iw"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1.5" y="1" width="12" height="13" rx="2" stroke="#2563eb" stroke-width="1.3"/><path d="M4.5 5h6M4.5 7.5h6M4.5 10h4" stroke="#2563eb" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="fi-name">Succession</div><a class="fi-link" href="https://noviamind.ai/fr/senequier-larere/succession" target="_blank">Ouvrir ↗</a><button class="btn-ok" style="font-size:11px;padding:5px 10px" id="fok3" onclick="setFOk(3)">Validé ✓</button><button class="btn-ko" style="font-size:11px;padding:5px 10px" id="fko3" onclick="setFKo(3)">À revoir</button></div><div class="fi-body" id="fb3" style="display:none"><div class="cmt-lbl">Commentaire</div><textarea id="fc3" placeholder="Ex. : ajouter le certificat de décès…"></textarea></div></div>
+    <div class="fi" id="fi4"><div class="fi-row"><div class="fi-iw"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1.5" y="1" width="12" height="13" rx="2" stroke="#2563eb" stroke-width="1.3"/><path d="M4.5 5h6M4.5 7.5h6M4.5 10h4" stroke="#2563eb" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="fi-name">PACS / Mariage</div><a class="fi-link" href="https://noviamind.ai/fr/senequier-larere/pacs-mariage" target="_blank">Ouvrir ↗</a><button class="btn-ok" style="font-size:11px;padding:5px 10px" id="fok4" onclick="setFOk(4)">Validé ✓</button><button class="btn-ko" style="font-size:11px;padding:5px 10px" id="fko4" onclick="setFKo(4)">À revoir</button></div><div class="fi-body" id="fb4" style="display:none"><div class="cmt-lbl">Commentaire</div><textarea id="fc4" placeholder="Ex. : distinguer les pièces PACS / Mariage…"></textarea></div></div>
+    <div class="fi" id="fi5"><div class="fi-row"><div class="fi-iw"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1.5" y="1" width="12" height="13" rx="2" stroke="#2563eb" stroke-width="1.3"/><path d="M4.5 5h6M4.5 7.5h6M4.5 10h4" stroke="#2563eb" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="fi-name">Contact (autre demande)</div><a class="fi-link" href="https://noviamind.ai/fr/senequier-larere/contact" target="_blank">Ouvrir ↗</a><button class="btn-ok" style="font-size:11px;padding:5px 10px" id="fok5" onclick="setFOk(5)">Validé ✓</button><button class="btn-ko" style="font-size:11px;padding:5px 10px" id="fko5" onclick="setFKo(5)">À revoir</button></div><div class="fi-body" id="fb5" style="display:none"><div class="cmt-lbl">Commentaire</div><textarea id="fc5" placeholder="Ex. : simplifier le formulaire…"></textarea></div></div>
+  </div>
+</div>
+
+<!-- 6. COMPORTEMENT -->
+<div class="vc" id="vc6">
+  <div class="vc-head">
+    <div class="vc-num" id="vn6">6</div>
+    <div class="vc-info"><div class="vc-title">Comportement de l'assistant</div><div class="vc-desc">Règles de conduite appliquées à chaque appel, sans exception</div></div>
+    <div class="vc-btns"><button class="btn-ok" id="ok6" onclick="setOk(6)">Validé ✓</button><button class="btn-ko" id="ko6" onclick="setKo(6)">À revoir</button></div>
+  </div>
+  <div class="vc-body">
+    <div class="beh">
+      <div class="beh-col beh-yes">
+        <div class="beh-col-title"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" fill="#16a34a"/><path d="M4 7l2 2 4-4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Ce qu'il fait toujours</div>
+        <div class="beh-item"><div class="beh-icon">✓</div><span>Accueille avec professionnalisme dès la première sonnerie</span></div>
+        <div class="beh-item"><div class="beh-icon">✓</div><span>Vouvoie systématiquement tous les appelants</span></div>
+        <div class="beh-item"><div class="beh-icon">✓</div><span>Détecte la langue et répond dans cette langue (FR, EN, IT, ES, DE…)</span></div>
+        <div class="beh-item"><div class="beh-icon">✓</div><span>Pose une seule question à la fois, sans presser</span></div>
+        <div class="beh-item"><div class="beh-icon">✓</div><span>Répète le mobile dicté avant d'envoyer le SMS</span></div>
+        <div class="beh-item"><div class="beh-icon">✓</div><span>Rassure : <em>« Le notaire complétera… pas de stress ! »</em></span></div>
+        <div class="beh-item"><div class="beh-icon">✓</div><span>Propose d'ouvrir le formulaire sur ordinateur</span></div>
+        <div class="beh-item"><div class="beh-icon">✓</div><span>Termine par : <em>« Puis-je vous aider pour autre chose ? »</em></span></div>
+      </div>
+      <div class="beh-col beh-no">
+        <div class="beh-col-title"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" fill="#dc2626"/><path d="M4.5 4.5l5 5M9.5 4.5l-5 5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>Ce qu'il ne fait jamais</div>
+        <div class="beh-item"><div class="beh-icon">✕</div><span>Donner un conseil juridique ou interpréter une loi</span></div>
+        <div class="beh-item"><div class="beh-icon">✕</div><span>Promettre un délai de traitement ou de signature</span></div>
+        <div class="beh-item"><div class="beh-icon">✕</div><span>Inventer une information — il dit clairement qu'il ne sait pas</span></div>
+        <div class="beh-item"><div class="beh-icon">✕</div><span>Envoyer un SMS sans accord explicite du client</span></div>
+        <div class="beh-item"><div class="beh-icon">✕</div><span>Raccrocher sans avoir proposé une autre aide</span></div>
+        <div class="beh-item"><div class="beh-icon">✕</div><span>Transférer sans annoncer le nom du destinataire</span></div>
+      </div>
+    </div>
+    <div id="kz6" style="display:none"><div class="cmt-lbl">Qu'est-ce qui doit être modifié ou ajouté ?</div><textarea id="c6" placeholder="Ex. : ajouter une consigne sur les appels agressifs…"></textarea></div>
+  </div>
+</div>
+
+<!-- 7. SEPTEO — INFORMATIF -->
+<div class="vc" style="border-color:var(--p200)">
+  <div class="vc-head" style="background:var(--p50);border-bottom-color:var(--p100)">
+    <div class="vc-num" style="background:var(--p700);color:#fff">7</div>
+    <div class="vc-info"><div class="vc-title" style="color:var(--p800)">Intégration Septeo</div><div class="vc-desc" style="color:var(--p400)">Point informatif — aucune validation requise</div></div>
+    <div class="tag-info"><svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3.5" fill="#a855f7" opacity="0.7"><animate attributeName="r" values="3.5;2;3.5" dur="2s" repeatCount="indefinite"/></circle></svg>En cours</div>
+  </div>
+  <div class="vc-body">
+    <div class="info-box">
+      <p><strong>Pourquoi c'est important :</strong> Chaque fois qu'un client valide son formulaire, l'étude doit recevoir un email récapitulatif automatique. Notre système doit pour cela s'intégrer à Septeo (ta messagerie).</p>
+      <p><strong>Où on en est :</strong> Notre CTO a contacté Septeo en février, puis l'ADSN, puis relancé les 19 et 24 mars. Septeo a remonté le sujet en interne — nous attendons les accès.</p>
+      <p><strong>Notre question :</strong> As-tu un contact privilégié chez Septeo ? Si oui, mentionne-le dans le commentaire général ci-dessous.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divl"></div>
+
+<!-- STATUS BAR -->
+<div class="sbar">
+  <div><div class="sbar-main" id="stcount">0/11 validations traitées</div><div class="sbar-sub">Valide ou signale chaque point avant d'envoyer</div></div>
+  <div class="sbar-counts"><span class="s-ok" id="stok">0 validée</span><span class="s-ko" id="stko">0 à revoir</span></div>
+</div>
+
+<div style="margin-bottom:1.25rem">
+  <div class="cmt-lbl" style="color:var(--s500)">Commentaire général (facultatif)</div>
+  <textarea id="gcmt" style="min-height:80px" placeholder="Remarque générale, contact Septeo, contexte particulier…"></textarea>
+</div>
+
+<div class="cta-row">
+  <button class="cta" onclick="copyReport()">📋 Copier le récapitulatif</button>
+  <button class="cta primary" onclick="sendEmail()">✉️ Envoyer ma validation par email</button>
+</div>
+</div>
+
+<!-- FOOTER -->
+<div class="foot">
+  <div class="foot-inner">
+    <img src="https://noviamind.ai/logo.png" alt="NoviaMind"/>
+  </div>
+  <div class="foot-text">Document de validation · Office Notarial Sénéquier-Larère</div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+
+var cs={}, fs={};
+var cl={1:"Message accueil",2:"Parcours appel",3:"Redirections",4:"Annuaire",5:"Formulaires",6:"Comportement"};
+var fl={0:"Vente",1:"Achat",2:"Donation",3:"Succession",4:"PACS-Mariage",5:"Contact"};
+/* Cards requiring global validation: 1,2,3,4,6 — section 5 is form-by-form only */
+var VALIDATED_CARDS = [1,2,3,4,6];
+var DISPLAY_TOTAL = 5; /* shown in progress bar */
+
+/* ── Card state ── */
+function setOk(n){cs[n]=(cs[n]==='ok')?null:'ok';applyCard(n);}
+function setKo(n){cs[n]=(cs[n]==='ko')?null:'ko';applyCard(n);}
+function applyCard(n){
+  var vc=document.getElementById('vc'+n);
+  var vn=document.getElementById('vn'+n);
+  var bo=document.getElementById('ok'+n);
+  var bk=document.getElementById('ko'+n);
+  var kz=document.getElementById('kz'+n);
+  var s=cs[n];
+  vc.classList.remove('ok','ko');
+  bo.classList.remove('on');
+  bk.classList.remove('on');
+  if(s==='ok'){
+    vc.classList.add('ok'); bo.classList.add('on');
+    vn.textContent='\u2713';
+    if(kz) kz.style.display='none';
+  } else if(s==='ko'){
+    vc.classList.add('ko'); bk.classList.add('on');
+    vn.textContent='\u2715';
+    if(kz) kz.style.display='block';
+  } else {
+    vn.textContent=n;
+    if(kz) kz.style.display='none';
+  }
+  clearError();
+  upd();
+}
+
+/* ── Form state ── */
+function setFOk(n){fs[n]=(fs[n]==='ok')?null:'ok';applyForm(n);}
+function setFKo(n){fs[n]=(fs[n]==='ko')?null:'ko';applyForm(n);}
+function applyForm(n){
+  var fi=document.getElementById('fi'+n);
+  var fb=document.getElementById('fb'+n);
+  var bo=document.getElementById('fok'+n);
+  var bk=document.getElementById('fko'+n);
+  var s=fs[n];
+  fi.classList.remove('ok','ko');
+  bo.classList.remove('on'); bk.classList.remove('on');
+  if(s==='ok'){fi.classList.add('ok'); bo.classList.add('on'); if(fb)fb.style.display='none';}
+  else if(s==='ko'){fi.classList.add('ko'); bk.classList.add('on'); if(fb)fb.style.display='block';}
+  else{if(fb)fb.style.display='none';}
+  clearError();
+  upd();
+}
+
+/* ── Progress bar — 5 card sections + 6 forms = 11 total validations ── */
+function upd(){
+  var ok=0, ko=0, done=0;
+  /* Count the 5 validated card sections */
+  for(var i=0;i<VALIDATED_CARDS.length;i++){
+    var n=VALIDATED_CARDS[i];
+    if(cs[n]){done++;if(cs[n]==='ok')ok++;else ko++;}
+  }
+  /* Count the 6 individual form validations */
+  for(var j=0;j<6;j++){
+    if(fs[j]){done++;if(fs[j]==='ok')ok++;else ko++;}
+  }
+  var total=11;
+  document.getElementById('stcount').textContent=done+'/'+total+' validations trait\u00e9es';
+  document.getElementById('stok').textContent=ok+' valid\u00e9e'+(ok>1?'s':'');
+  document.getElementById('stko').textContent=ko+' \u00e0 revoir';
+  var pb=document.getElementById('prog-bar');
+  var pl=document.getElementById('prog-lbl');
+  if(pb) pb.style.width=Math.round(done/total*100)+'%';
+  if(pl) pl.textContent=done+'/'+total;
+}
+
+/* ── Validation guard ── */
+function validate(){
+  var allOk=true;
+  /* Check the 5 card sections */
+  for(var i=0;i<VALIDATED_CARDS.length;i++){
+    if(!cs[VALIDATED_CARDS[i]]){allOk=false;break;}
+  }
+  /* Check the 6 form validations */
+  if(allOk){
+    for(var j=0;j<6;j++){if(!fs[j]){allOk=false;break;}}
+  }
+  if(!allOk){showError();return false;}
+  return true;
+}
+
+function showError(){
+  var err=document.getElementById('err-banner');
+  err.style.display='flex';
+  err.scrollIntoView({behavior:'smooth',block:'center'});
+  /* Highlight untreated card sections */
+  for(var i=0;i<VALIDATED_CARDS.length;i++){
+    var n=VALIDATED_CARDS[i];
+    var vc=document.getElementById('vc'+n);
+    if(vc){vc.classList.toggle('missing',!cs[n]);}
+  }
+  /* Highlight untreated form items */
+  for(var j=0;j<6;j++){
+    var fi=document.getElementById('fi'+j);
+    if(fi){fi.classList.toggle('missing',!fs[j]);}
+  }
+}
+
+function clearError(){
+  var err=document.getElementById('err-banner');
+  if(err) err.style.display='none';
+  for(var i=0;i<VALIDATED_CARDS.length;i++){
+    var vc=document.getElementById('vc'+VALIDATED_CARDS[i]);
+    if(vc) vc.classList.remove('missing');
+  }
+  for(var j=0;j<6;j++){
+    var fi=document.getElementById('fi'+j);
+    if(fi) fi.classList.remove('missing');
+  }
+}
+
+/* ── Helpers ── */
+function gv(id){var e=document.getElementById(id);return(e&&e.value.trim())?e.value.trim():'';}
+
+function buildReport(){
+  var d=new Date();
+  var date=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+  var L=[];
+  L.push('VALIDATION ASSISTANT VIRTUEL');
+  L.push('Office Notarial Senequier-Larere - '+date);
+  L.push('');
+  L.push('=== SECTIONS ===');
+  L.push('');
+  for(var i=0;i<VALIDATED_CARDS.length;i++){
+    var n=VALIDATED_CARDS[i];
+    var s=cs[n];
+    var ic=s==='ok'?'[OK]':s==='ko'?'[A REVOIR]':'[NON TRAITE]';
+    L.push(ic+' '+n+'. '+cl[n]);
+    if(s==='ko'){var c=gv('c'+n);if(c)L.push('   > '+c);}
+  }
+  L.push('');
+  L.push('=== FORMULAIRES ===');
+  L.push('');
+  for(var j=0;j<6;j++){
+    var fst=fs[j];
+    var fic=fst==='ok'?'[OK]':fst==='ko'?'[A REVOIR]':'[NON CONSULTE]';
+    L.push(fic+' '+fl[j]);
+    if(fst==='ko'){var fc=gv('fc'+j);if(fc)L.push('   > '+fc);}
+  }
+  var g=gv('gcmt');
+  if(g){L.push('');L.push('=== COMMENTAIRE GENERAL ===');L.push(g);}
+  L.push('');L.push('---');L.push('NoviaMind - document de validation');
+  return L.join('\n');
+}
+
+function copyReport(){
+  if(!validate()){return;}
+  var t=buildReport();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){toast('Copi\u00e9 !');}).catch(function(){fbcp(t);});
+  } else {fbcp(t);}
+}
+
+function fbcp(t){
+  var ta=document.createElement('textarea');
+  ta.value=t;ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+  toast(ok?'Copi\u00e9 !':'Echec copie');
+}
+
+function sendEmail(){
+  if(!validate()){return;}
+  var ok=0,ko=0;
+  for(var i=0;i<VALIDATED_CARDS.length;i++){
+    var n=VALIDATED_CARDS[i];
+    if(cs[n]==='ok')ok++;if(cs[n]==='ko')ko++;
+  }
+  var subj='Validation assistant - Senequier-Larere ('+ok+' OK / '+ko+' a revoir)';
+  var body=buildReport();
+  var ml='mailto:nicolas@noviamind.ai?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+  if(ml.length<1800){
+    var a=document.createElement('a');a.href=ml;a.style.display='none';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    toast('Ouverture de ta messagerie...');
+    return;
+  }
+  /* Too long: copy + popup */
+  fbcp(body);
+  var w=window.open('','_blank','width=620,height=580,scrollbars=yes,resizable=yes');
+  if(w){
+    var esc=body.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    var ml2='mailto:?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent('Voir le recapitulatif ci-joint.');
+    w.document.write(
+      '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Envoyer validation</title>'
+      +'<style>*{box-sizing:border-box;margin:0;padding:0}'
+      +'body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f1f5f9;padding:1.5rem;color:#0f172a}'
+      +'.card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:1.5rem;max-width:560px;margin:0 auto}'
+      +'h2{font-size:16px;font-weight:700;margin-bottom:.75rem}'
+      +'.step{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px}'
+      +'.sn{width:22px;height:22px;border-radius:50%;background:#7803FF;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}'
+      +'.st{font-size:12.5px;color:#334155;line-height:1.55}'
+      +'.ok-msg{background:#dcfce7;color:#166534;padding:8px 12px;border-radius:6px;font-size:12px;font-weight:600;margin-bottom:.75rem;display:none}'
+      +'.btns{display:flex;gap:8px;margin:1rem 0}'
+      +'.btn{padding:9px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:5px}'
+      +'.bp{background:#7803FF;color:#fff}.bs{background:#f1f5f9;color:#0f172a;border:1px solid #e2e8f0}'
+      +'textarea{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:10px;font-size:11.5px;font-family:monospace;height:160px;resize:vertical;color:#334155;background:#f8fafc;outline:none}'
+      +'</style></head><body>'
+      +'<div class="card">'
+      +'<h2>\u2709\ufe0f Envoyer ta validation</h2>'
+      +'<div class="ok-msg" id="ok">\u2705 Copi\u00e9 ! Colle dans ton email (Ctrl+V / Cmd+V)</div>'
+      +'<div class="step"><div class="sn">1</div><div class="st"><strong>Clique sur "Copier"</strong> (d\u00e9j\u00e0 fait automatiquement)</div></div>'
+      +'<div class="step"><div class="sn">2</div><div class="st">Ouvre ta messagerie et cr\u00e9e un nouvel email</div></div>'
+      +'<div class="step"><div class="sn">3</div><div class="st"><strong>Objet :</strong> '+subj+'</div></div>'
+      +'<div class="step"><div class="sn">4</div><div class="st">Colle le contenu (Ctrl+V / Cmd+V)</div></div>'
+      +'<div class="btns"><button class="btn bp" onclick="cp()">\ud83d\udccb Copier le r\u00e9capitulatif</button>'
+      +'<a class="btn bs" href="'+ml2+'">\u2709\ufe0f Ouvrir ma messagerie</a></div>'
+      +'<textarea id="rpt" readonly>'+esc+'</textarea>'
+      +'</div>'
+      +'<script>function cp(){var e=document.getElementById("rpt");if(navigator.clipboard){navigator.clipboard.writeText(e.value).then(function(){document.getElementById("ok").style.display="block";});}else{e.select();try{document.execCommand("copy");document.getElementById("ok").style.display="block";}catch(x){alert("S\u00e9lectionne le texte et fais Ctrl+C");}}}window.onload=function(){cp();};<\/script>'
+      +'</body></html>'
+    );
+    w.document.close();
+    toast('Fen\u00eatre d\'envoi ouverte');
+  } else {
+    setTimeout(function(){
+      alert('R\u00e9capitulatif copi\u00e9.\nOuvre ta messagerie, objet :\n"'+subj+'"\npuis colle (Ctrl+V / Cmd+V).');
+    },200);
+  }
+}
+
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt=setTimeout(function(){t.classList.remove('show');},3200);
+}
+
+</script>
+</body>
+</html>
